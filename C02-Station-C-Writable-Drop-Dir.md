@@ -203,7 +203,7 @@ Break any one of these and the station is hardened — see §8.
 
 1. **Trying to edit `00-heartbeat.sh`.** `echo 'payload' >> /opt/jobs/00-heartbeat.sh` returns `Permission denied` — the file is `0755`, owned by root. The directory write bit lets you add/remove entries, not edit someone else's file. **Always create a new file.**
 2. **Heredoc with unquoted `EOF`.** `<<EOF` (no quotes) tells bash to expand variables inside the body. A literal `$PATH` or `$(whoami)` in your payload would be eaten before it lands. Use `<<'EOF'` (quoted) unless you want expansion.
-3. **Forgetting `-p` on `/tmp/rootbash`.** Without `-p`, bash drops privileges on startup and `id` shows `uid=1000`. Easy to conclude the exploit failed — it didn't, you just handed root back. `/tmp/rootbash -p` is mandatory.
+3. **Forgetting `-p` on `/tmp/rootbash`.** Without `-p`, bash drops privileges on startup and `id` shows `uid=1001`. Easy to conclude the exploit failed — it didn't, you just handed root back. `/tmp/rootbash -p` is mandatory.
 4. **Stale `/tmp/rootbash` from a previous station + sticky `/tmp`.** If you solved Station A ten minutes ago, `/tmp/rootbash` already exists and running it today "proves" the *last* exploit, not this one. `/tmp` is mode `1777` — the leading `1` is the **sticky bit**, which means only the file's owner (root) can delete it. You can't `rm /tmp/rootbash` as `labuser1`. Fix: either `rm /tmp/rootbash` from your previous root shell, or write to a fresh path like `/tmp/rootbash-C`.
 5. **Payload re-fires every minute.** `zz-pwn.sh` stays in `/opt/jobs/` and runs every tick until removed. It's noisy and leaves a lot of auditd signal. After you take the shell, delete it from inside root:
    ```bash
