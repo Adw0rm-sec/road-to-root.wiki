@@ -47,15 +47,15 @@ pristine-vulnerable.
 |---|---|---|:---:|:---:|
 | 01 | SUID Bits | Misused SUID binaries | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 02 | Cron Jobs | Root's timers trust the wrong things | ★☆☆☆ → ★★★☆ | ✅ Ready |
-| 03 | Sudo rules | Dangerous `sudoers` entries | ★★☆☆ | ⏳ Planned |
+| 03 | Sudo Rules | Dangerous `sudoers` entries | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 04 | PATH & env | Untrusted `$PATH` in root context | ★★☆☆ | ⏳ Planned |
 | 05 | Capabilities | `cap_setuid` on a binary | ★★★☆ | ⏳ Planned |
 | 06 | Writable `/etc/passwd` | Weak file permissions | ★☆☆☆ | ⏳ Planned |
 | 07 | NFS `no_root_squash` | Exported share mounts as root | ★★★☆ | ⏳ Planned |
 | 08 | Docker socket | `/var/run/docker.sock` exposed | ★★★☆ | ⏳ Planned |
 
-Two chapters are live today; the rest land one at a time, each one only after
-it has been built and run end-to-end on a clean host. See
+Three chapters are live today; the rest land one at a time, each one only
+after it has been built and run end-to-end on a clean host. See
 [[The-Campaign-Bible]] for the in-world lore and the design rules every
 chapter follows.
 
@@ -66,15 +66,20 @@ chapter follows.
 - **Exploit five cron patterns.** Writable scripts, writable sourced configs,
   writable drop directories, cron `$PATH` hijack, and the `tar *` wildcard
   trick — all driven by one root timer.
+- **Audit sudo like a defender.** Five classes of sudoers mistake — GTFOBins
+  binaries, writable scripts, `env_keep` code-loaders, wildcard+symlink,
+  argv injection via `eval` — and the one-liner `sudo -l` recon that surfaces
+  each one.
 - **Detect and fix each path, not just break it.** Every chapter ships with a
   blue-team section: the log line, audit rule, `find` sweep, or permissions
   change that would have killed the bug.
 - **FHS literacy.** Where root-owned code lives (`/usr/local/bin`,
-  `/etc/cron.d`, `/opt`), what lives in `/tmp` and why you should not trust
-  it, and how `$PATH` resolution turns a bad entry into code execution.
-- **Think like an attacker on timer-based and permissions-based bugs.** The
-  pattern is always the same: find the writable thing that a higher-privileged
-  process trusts.
+  `/etc/cron.d`, `/etc/sudoers.d`, `/opt`), what lives in `/tmp` and why
+  you should not trust it, and how `$PATH` resolution turns a bad entry
+  into code execution.
+- **Think like an attacker on timer-based, permissions-based, and
+  delegation-based bugs.** The pattern is always the same: find the writable
+  thing — or the controllable input — that a higher-privileged process trusts.
 
 ## Where to start
 
@@ -89,11 +94,13 @@ If you're new, work through the wiki in this order: [[Getting-Started]] →
 [[Chapter-01-Overview]] (the five SUID stations, start with
 [[C01-Station-A-GTFOBins-find]]) → [[Chapter-02-Overview]] (the five cron
 stations, start with [[C02-Station-A-Writable-Cron-Script]]) →
-[[Cron-Privesc-Reference]] (the pattern across all cron paths) →
+[[Chapter-03-Overview]] (the five sudo stations, start with
+[[C03-Station-A-GTFOBins-sudo-find]]) → [[Cron-Privesc-Reference]] and
+[[SUID-Privesc-Reference]] (the patterns across all paths) →
 [[Blue-Team-Playbook]] (how a defender would have caught each one). After
-that, [[SUID-Privesc-Reference]], [[Glossary]] and
-[[References-And-Further-Reading]] are good to keep open while you hunt. Stuck
-or seeing something odd? [[FAQ-And-Troubleshooting]] covers the usual ones.
+that, [[Glossary]] and [[References-And-Further-Reading]] are good to keep
+open while you hunt. Stuck or seeing something odd?
+[[FAQ-And-Troubleshooting]] covers the usual ones.
 
 ## Repo
 

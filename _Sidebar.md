@@ -23,6 +23,15 @@
 - [[C02-Station-D-Cron-PATH-Hijack]]
 - [[C02-Station-E-Tar-Wildcard-Injection]]
 
+**Chapter 03 — Sudo**
+
+- [[Chapter-03-Overview]]
+- [[C03-Station-A-GTFOBins-sudo-find]]
+- [[C03-Station-B-Writable-Sudo-Script]]
+- [[C03-Station-C-LD_PRELOAD-env_keep]]
+- [[C03-Station-D-Sudo-Wildcard-Symlink]]
+- [[C03-Station-E-Eval-Injection]]
+
 **References**
 
 - [[SUID-Privesc-Reference]]
