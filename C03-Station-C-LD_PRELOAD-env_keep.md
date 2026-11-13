@@ -82,8 +82,8 @@ flowchart LR
     E -->|"target is NOT SUID<br/>→ AT_SECURE = <b>0</b>"| F["<b>ld.so</b>: honor LD_PRELOAD<br/>load /tmp/pwn.so"]
     F -->|"map library,<br/>walk .init_array"| G["<b>pwn()</b> runs as root<br/>unsetenv LD_PRELOAD<br/>system('/bin/bash -p')"]
     G --> H["root shell lands<br/>in your terminal"]
-    style F fill:#fbb,stroke:#c33,stroke-width:2px
-    style H fill:#bfb,stroke:#3a3,stroke-width:2px
+    style F fill:#c0392b,stroke:#e74c3c,stroke-width:3px,color:#ffffff
+    style H fill:#27ae60,stroke:#2ecc71,stroke-width:3px,color:#ffffff
 ```
 
 > **The key decision point is `AT_SECURE`.** If `rtr-health` were SUID, the kernel would set `AT_SECURE=1`, and `ld.so` would drop `LD_PRELOAD` on the floor. But it isn't — sudo *became* root the normal way, so the kernel sees "no privilege elevation here" and `AT_SECURE=0`. The loader trusts the env.

@@ -91,8 +91,8 @@ flowchart LR
     D --> E{"<b>/bin/sh</b> sees 'du'<br/>no slash<br/>→ look up in PATH"}
     E -->|"PATH = <b>/tmp/fake</b>:/usr/bin:/bin<br/>walk LEFT→RIGHT, first match wins"| F["<b>/tmp/fake/du</b><br/>(YOUR script)"]
     F -->|"runs as root"| G["<b>/bin/bash -p</b><br/>root shell"]
-    style F fill:#fbb,stroke:#c33,stroke-width:2px
-    style G fill:#bfb,stroke:#3a3,stroke-width:2px
+    style F fill:#c0392b,stroke:#e74c3c,stroke-width:3px,color:#ffffff
+    style G fill:#27ae60,stroke:#2ecc71,stroke-width:3px,color:#ffffff
 ```
 
 ### The surprise, side-by-side

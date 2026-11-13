@@ -89,8 +89,8 @@ flowchart LR
     D -->|"first stop<br/>(before system cache)"| E["/opt/lab/lib/libgreet.so<br/>= <b>YOUR evil .so</b>"]
     E -->|"map library"| F["Run every function in<br/>.init_array (constructors)"]
     F -->|"BEFORE main()"| G["<b>pwn()</b> runs as root<br/>spawns /bin/bash"]
-    style E fill:#fbb,stroke:#c33,stroke-width:2px
-    style G fill:#bfb,stroke:#3a3,stroke-width:2px
+    style E fill:#c0392b,stroke:#e74c3c,stroke-width:3px,color:#ffffff
+    style G fill:#27ae60,stroke:#2ecc71,stroke-width:3px,color:#ffffff
 ```
 
 > **Note on AT_SECURE:** the kernel sets it *because* the binary is SUID, and the loader uses it to strip `LD_PRELOAD`, `LD_LIBRARY_PATH`, etc. from the environment. But **RPATH is not in the environment** — it's in the binary itself. The loader honors it either way.
