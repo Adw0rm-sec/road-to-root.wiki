@@ -16,6 +16,95 @@ Sudo's cousin of [[C01-Station-E-Shared-Object-Hijack]]: same loader mechanism, 
 
 ---
 
+## 0. Concept primer — read this if `LD_PRELOAD` is new to you
+
+The exploit below is three tiny commands. But if you don't understand *why* they work, you've memorised a trick, not learned a skill. This section builds the mental model from zero. Skip it only if `LD_PRELOAD` and "the loader runs before `main()`" already feel obvious.
+
+### 0.1 Dynamic linking — your program borrows code it doesn't contain
+
+When a C program calls `printf()`, the code for `printf` is **not inside your binary**. It lives in a shared library on the system — `libc.so`, the C standard library. Your binary only carries a note: *"I need `printf` — resolve it at runtime."*
+
+So a program like `rtr-health` is really **two pieces**:
+
+- **your binary** (tiny — just `main`), and
+- the **shared libraries** it borrows functions from (`libc.so`, …).
+
+Something has to glue them together *every time the program starts*. That something is the **dynamic linker/loader** — a program called `ld.so` (or `ld-linux-x86-64.so`).
+
+### 0.2 The loader runs *before* your `main()` — this is the whole exploit
+
+When you run `rtr-health`, the kernel doesn't jump straight to your `main()`. It starts **`ld.so` first**, whose job is:
+
+1. Read the binary; see which libraries it needs.
+2. Find those `.so` files on disk.
+3. Load them into the process's memory.
+4. Wire up every borrowed call (`printf` → the real address inside libc).
+5. **Only then** hand control to your `main()`.
+
+> **Burn this in:** the loader is code that runs *inside your process, as root if the process is root, before `main()` executes.* Everything that follows is about hijacking step 2–3.
+
+### 0.3 `LD_PRELOAD` — a legit loader feature
+
+`LD_PRELOAD` is an **environment variable** the loader reads. It means:
+
+> *"Before you load any normal library, load **this** `.so` first — and let its functions win."*
+
+Because the preloaded library loads *first*, if it defines a function with the same name as a real one (`malloc`, `printf`, …), **your version is called instead** of the system's. This is called *function interposition*.
+
+This is a **real, useful feature**, not a hacker invention:
+
+| Legit use | What it preloads for |
+|---|---|
+| `valgrind` | intercept every `malloc`/`free` to catch memory leaks |
+| `libfaketime` | make a program think the clock says a different date |
+| `jemalloc`/`tcmalloc` | swap the memory allocator without recompiling |
+| tracing wrappers | log every network/file call an app makes |
+
+The feature isn't the bug. The bug is **trust**: `LD_PRELOAD` lets *whoever sets the environment variable* inject code into the process.
+
+### 0.4 The weapon — a constructor that runs on load
+
+You don't even need the target program to *call* your function. In C you can mark a function to run **automatically the instant your library is loaded**, before `main()`:
+
+```c
+__attribute__((constructor))
+void run_me_first(void) {
+    /* fires the moment this .so is mapped into the process */
+}
+```
+
+Now chain the three facts:
+
+- the **loader** loads libraries before `main()` (0.2),
+- **`LD_PRELOAD`** tells it to load *your* library first (0.3),
+- your library has a **constructor** that runs on load (0.4).
+
+So the instant the loader honors your `LD_PRELOAD`, **your constructor runs inside that process.** If the process is root, your code runs as root. `rtr-health`'s own `printf("system OK")` never even gets to run.
+
+### 0.5 "How is this *attacker*-controlled?" — the part you asked about
+
+Two things in this attack are **entirely yours to control**:
+
+1. **The `.so` file.** *You* write it, *you* compile it, *you* choose what its constructor does (here: spawn a root shell). It's just a file in `/tmp` that you own.
+2. **The environment variable.** Environment variables are set by **whoever launches the program** — and that's you. When you type `sudo LD_PRELOAD=/tmp/pwn.so /usr/sbin/rtr-health`, *you* are the one putting `LD_PRELOAD` into the command's environment.
+
+You own **both** the code *and* the instruction that loads it. The only question left is: **does the privileged (root) process keep your `LD_PRELOAD`, or throw it away?**
+
+### 0.6 Why this normally FAILS (the boundary you're about to find broken)
+
+On a correctly configured box, two separate guards stop you — understanding them is what makes you a defender, not just a button-pusher:
+
+- **SUID binaries:** the loader **ignores `LD_PRELOAD`** when a program runs as a different user than the one who launched it. The kernel sets a flag called **`AT_SECURE=1`**, and `ld.so` reacts by stripping every dangerous env var. Without this, *every* SUID binary on Earth would be a one-line root shell.
+- **`sudo` by default:** sudo runs with **`env_reset`**, which **wipes almost your entire environment** before running the command as root. Your `LD_PRELOAD` lands in the trash. sudo treats your env as untrusted *on purpose* — that is a privilege boundary.
+
+So normally: you set `LD_PRELOAD`, root never sees it, dead end.
+
+**This station is the story of an admin who broke the second guard.** One sudoers line — `env_keep += "LD_PRELOAD"` — tells sudo *"wipe the environment… except keep `LD_PRELOAD`."* That single exception carries your attacker-controlled variable straight across the boundary into root's process. And because `rtr-health` is **not** SUID (so `AT_SECURE=0`, the first guard never engages), the loader happily honors it. Both guards defeated — one by the admin's `env_keep`, the other by the target simply not being SUID.
+
+Now the recon and exploit below will read like plain English. Keep §0.6 in mind — it's exactly what §6d and §9 come back to.
+
+---
+
 ## 1. Mission brief
 
 An admin added `env_keep += "LD_PRELOAD"` months ago *"to make a dev toolchain work under sudo"*. The dev toolchain has since been removed. The sudoers line is still there, and `rtr-health` — a tiny system-check binary — is reachable through NOPASSWD.
