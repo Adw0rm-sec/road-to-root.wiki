@@ -32,6 +32,15 @@
 - [[C03-Station-D-Sudo-Wildcard-Symlink]]
 - [[C03-Station-E-Eval-Injection]]
 
+**Chapter 04 — PATH**
+
+- [[Chapter-04-Overview]]
+- [[C04-Station-A-SUID-PATH]]
+- [[C04-Station-B-Cron-PATH]]
+- [[C04-Station-C-Sudo-Wrapper-PATH]]
+- [[C04-Station-D-Service-PATH]]
+- [[C04-Station-E-Etc-Environment]]
+
 **References**
 
 - [[SUID-Privesc-Reference]]

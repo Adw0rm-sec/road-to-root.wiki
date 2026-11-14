@@ -11,7 +11,7 @@
 > - **CWE-426 (Untrusted Search Path)** — the bug class: a privileged process trusts PATH, and some directory on PATH is one the attacker can write to.
 > - **Shim** — a stand-in file planted on PATH to intercept a bare command before the real one is reached.
 
-The **cron cousin** of [[C01-Station-C-PATH-Hijack]] — same root cause (CWE-426), different trigger. In Chapter 01 you ran a SUID binary that called a bare command; here, root's cron runs the bare command on a one-minute timer. You plant the shim, you wait.
+The **cron cousin** of [[C01-Station-C-PATH-Hijack]] — same root cause (CWE-426), different trigger. In Chapter 01 you ran a SUID binary that called a bare command; here, root's cron runs the bare command on a one-minute timer. You plant the shim, you wait. This station is also [[C04-Station-B-Cron-PATH]] in the PATH chapter.
 
 ---
 

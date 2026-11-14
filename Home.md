@@ -48,13 +48,13 @@ pristine-vulnerable.
 | 01 | SUID Bits | Misused SUID binaries | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 02 | Cron Jobs | Root's timers trust the wrong things | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 03 | Sudo Rules | Dangerous `sudoers` entries | ★☆☆☆ → ★★★☆ | ✅ Ready |
-| 04 | PATH & env | Untrusted `$PATH` in root context | ★★☆☆ | ⏳ Planned |
+| 04 | [[Chapter-04-Overview\|PATH Hijacking]] | Root calls a command by name, and a writable directory is searched first | ★★☆☆ | ✅ Ready |
 | 05 | Capabilities | `cap_setuid` on a binary | ★★★☆ | ⏳ Planned |
 | 06 | Writable `/etc/passwd` | Weak file permissions | ★☆☆☆ | ⏳ Planned |
 | 07 | NFS `no_root_squash` | Exported share mounts as root | ★★★☆ | ⏳ Planned |
 | 08 | Docker socket | `/var/run/docker.sock` exposed | ★★★☆ | ⏳ Planned |
 
-Three chapters are live today; the rest land one at a time, each one only
+Four chapters are live today; the rest land one at a time, each one only
 after it has been built and run end-to-end on a clean host. See
 [[The-Campaign-Bible]] for the in-world lore and the design rules every
 chapter follows.
@@ -87,6 +87,14 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **D · sudoers wildcard + symlink** — `sudo cat /var/log/app/*.log` + `ln -s /root/flag.txt /var/log/app/pwn.log` ([[C03-Station-D-Sudo-Wildcard-Symlink]])
 - **E · `eval` injection in a sudo'd script** — `/opt/admin/add-contact.sh` `eval`s its `argv`; `sudo … 'bob; /bin/bash'` ([[C03-Station-E-Eval-Injection]])
 
+### [[Chapter-04-Overview|Chapter 04 — PATH Hijacking]]  ·  ★★☆☆
+
+- **A · SUID trigger** — `logstats` calls `du` by name. Play it on the SUID host ([[C04-Station-A-SUID-PATH]], full notes on [[C01-Station-C-PATH-Hijack]])
+- **B · Cron trigger** — cron's `PATH` lists a writable directory first, then the job calls `df` ([[C04-Station-B-Cron-PATH]], full notes on [[C02-Station-D-Cron-PATH-Hijack]])
+- **C · Sudo wrapper** — the script is not writable. It sets `PATH` so `/opt/admin/bin` is first, then calls `df` ([[C04-Station-C-Sudo-Wrapper-PATH]])
+- **D · Service PATH** — the unit sets `PATH=/opt/svc/bin:...`. A root loop runs it every 20 seconds ([[C04-Station-D-Service-PATH]])
+- **E · `/etc/environment`** — mode `0666`. A root job sources it, then calls `uname` ([[C04-Station-E-Etc-Environment]])
+
 ## What you'll learn
 
 - **Enumerate SUID anywhere.** Read a listing fast, spot the `-rws` bit, and
@@ -94,6 +102,7 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **Exploit five cron patterns.** Writable scripts, writable sourced configs,
   writable drop directories, cron `$PATH` hijack, and the `tar *` wildcard
   trick — all driven by one root timer.
+- **Win a PATH search.** A short name is looked up left to right. Put your file in the first writable directory a root caller searches: setuid, cron, a sudo script, a service unit, or `/etc/environment`.
 - **Audit sudo like a defender.** Five classes of sudoers mistake — GTFOBins
   binaries, writable scripts, `env_keep` code-loaders, wildcard+symlink,
   argv injection via `eval` — and the one-liner `sudo -l` recon that surfaces
@@ -123,7 +132,8 @@ If you're new, work through the wiki in this order: [[Getting-Started]] →
 [[C01-Station-A-GTFOBins-find]]) → [[Chapter-02-Overview]] (the five cron
 stations, start with [[C02-Station-A-Writable-Cron-Script]]) →
 [[Chapter-03-Overview]] (the five sudo stations, start with
-[[C03-Station-A-GTFOBins-sudo-find]]) → [[Cron-Privesc-Reference]] and
+[[C03-Station-A-GTFOBins-sudo-find]]) → [[Chapter-04-Overview]] (PATH hijacking, start with
+[[C04-Station-C-Sudo-Wrapper-PATH]]) → [[Cron-Privesc-Reference]] and
 [[SUID-Privesc-Reference]] (the patterns across all paths) →
 [[Blue-Team-Playbook]] (how a defender would have caught each one). After
 that, [[Glossary]] and [[References-And-Further-Reading]] are good to keep

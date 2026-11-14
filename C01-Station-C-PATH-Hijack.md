@@ -10,7 +10,7 @@
 > - **`system("du …")`** — a C function that does **not** run `du` directly. It launches `/bin/sh -c "du …"` and lets the shell parse the string. That's why a shell is involved at all.
 > - **`PATH`** — an ordered, colon-separated list of folders the shell searches when you type a **bare command** (`du`, not `/usr/bin/du`). **First match wins.**
 
-The SUID cousin of [[C02-Station-D-Cron-PATH-Hijack]] — same root cause, instant trigger (no cron tick).
+The SUID cousin of [[C02-Station-D-Cron-PATH-Hijack]] — same root cause, instant trigger (no cron tick). This station is also [[C04-Station-A-SUID-PATH]] in the PATH chapter.
 
 ---
 
