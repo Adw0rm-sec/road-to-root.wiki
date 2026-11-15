@@ -1,8 +1,6 @@
 # SUID Privesc Reference
 
-> A standalone reference. Not a station. Keep it open while you work the five stations in [[Chapter-01-Overview]]; come back to it any time a mode string, an `AT_SECURE` quirk, or a `setcap` alternative trips you up.
-
-The five stations of Chapter 01 are five ways to abuse one primitive: **a binary that runs with the privileges of its owner, not its caller**. This page explains that primitive down to the kernel, catalogs the bits around it, walks the five patterns, and closes with the blue-team side — baseline, detection, and the hardening most admins skip.
+Lookup page. Do [[Chapter-01-Overview]] and the station that matched your `find` output first. Come here when a mode bit or `AT_SECURE` is the thing you do not understand yet. Do not read this top to bottom before you play.
 
 ---
 

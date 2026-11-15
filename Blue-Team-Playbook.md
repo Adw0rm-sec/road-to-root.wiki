@@ -1,8 +1,6 @@
 # Blue-Team Playbook
 
-You have worked both chapters as the attacker. This page flips the chair around. Every technique in [[Chapter-01-Overview]] and [[Chapter-02-Overview]] has a mirror-image defence, and almost all of them boil down to the same three habits: **inventory what root touches, lock down the perms on those things, and watch for writes you did not authorise.**
-
-This page is the daily checklist. Read it top-to-bottom the first time, then keep it open as a reference.
+Open this after a station, when you want the check that would have caught that bug. The station's **Fix** section is enough to finish the lab.
 
 ---
 
