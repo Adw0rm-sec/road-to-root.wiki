@@ -58,7 +58,7 @@ Here's what every flag means.
 |---|---|
 | `whoami` | The login name you're running as. Fast sanity check after `su`, `sudo`, or an SSH hop. |
 | `id` | Your numeric UID, GID, and every group you belong to. Groups like `docker`, `sudo`, `lxd`, or `disk` are instant wins — this is where you spot them. |
-| `sudo -l` | Lists sudo rules that apply to you. A `NOPASSWD:` entry on anything root-ish is a path on its own (future chapter material). |
+| `sudo -l` | Lists sudo rules that apply to you. A `NOPASSWD:` entry on anything root-ish is a path on its own — the whole of [[Chapter-03-Overview]]. |
 | `find / -perm -4000 -type f 2>/dev/null` | The SUID sweep. `/` searches the whole filesystem; `-perm -4000` matches any file with the setuid bit on (the leading `4` in `4755`); `-type f` keeps it to regular files; `2>/dev/null` discards permission-denied noise so real results stay on screen. This is Chapter 01's engine. |
 | `cat /etc/crontab /etc/cron.d/* 2>/dev/null` | Dumps the system crontab plus every drop-in schedule. `*` is a shell glob. Each line tells you **when** it runs, **as whom**, and **what command** — the three fields that matter for Chapter 02. |
 | `env` | The full environment: `PATH`, `HOME`, `LD_*` vars, anything SSH or the shell set. Odd values here hint at what the box expects. |
@@ -85,8 +85,10 @@ Every chapter lives inside this frame:
 |---|---|---|
 | [[Chapter-01-Overview]] — SUID | Programs with the `-rws-` bit that run as their owner | The arguments, the `$PATH`, your input, or a plugin file the binary loads |
 | [[Chapter-02-Overview]] — Cron | Scripts, configs, dirs, and bare commands on a schedule | The script, the sourced config, the drop-in dir, the cron `$PATH`, or a filename that becomes a `tar` flag |
+| [[Chapter-03-Overview]] — Sudo | Commands root lets you run via `sudo` | A GTFOBins escape, a writable sudo'd script, `env_keep` LD_PRELOAD, a wildcard argument, or `eval`'d input |
+| [[Chapter-04-Overview]] — PATH | Bare command names root resolves through `$PATH` | A writable directory placed first on a sudo wrapper's, a service unit's, or `/etc/environment`'s `PATH` |
 
-A chapter always has **one class** of flaw and **five independent paths** within that class. You only need one path to win. You *learn* by mapping all five — each teaches a different flavour of the same mistake, and comparing them is what builds the instinct.
+A chapter always has **one class** of flaw and **several independent paths** within that class (five on most hosts). You only need one path to win. You *learn* by mapping them all — each teaches a different flavour of the same mistake, and comparing them is what builds the instinct.
 
 ---
 

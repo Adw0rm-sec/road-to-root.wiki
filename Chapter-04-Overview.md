@@ -44,11 +44,11 @@ For each root program, write down the short name it calls and the `PATH` that pr
 
 | # | Where you play it | What you'll find | Difficulty |
 |---|---|---|:---:|
-| [[C04-Station-A-SUID-PATH\|A]] | `target-suid` | setuid `logstats` calls `du` by name | ★★☆☆ |
-| [[C04-Station-B-Cron-PATH\|B]] | `target-cron` | cron sets `PATH` then calls `df` | ★★☆☆ |
-| [[C04-Station-C-Sudo-Wrapper-PATH\|C]] | `target-path` | sudo script exports a writable directory first, then calls `df` | ★★☆☆ |
-| [[C04-Station-D-Service-PATH\|D]] | `target-path` | the unit's `PATH` lists `/opt/svc/bin` first. A root loop runs it every 20 seconds | ★★☆☆ |
-| [[C04-Station-E-Etc-Environment\|E]] | `target-path` | `/etc/environment` is mode `0666`. A root job sources it, then calls `uname` | ★★☆☆ |
+| [[A\|C04-Station-A-SUID-PATH]] | `target-suid` | setuid `logstats` calls `du` by name | ★★☆☆ |
+| [[B\|C04-Station-B-Cron-PATH]] | `target-cron` | cron sets `PATH` then calls `df` | ★★☆☆ |
+| [[C\|C04-Station-C-Sudo-Wrapper-PATH]] | `target-path` | sudo script exports a writable directory first, then calls `df` | ★★☆☆ |
+| [[D\|C04-Station-D-Service-PATH]] | `target-path` | the unit's `PATH` lists `/opt/svc/bin` first. A root loop runs it every 20 seconds | ★★☆☆ |
+| [[E\|C04-Station-E-Etc-Environment]] | `target-path` | `/etc/environment` is mode `0666`. A root job sources it, then calls `uname` | ★★☆☆ |
 
 Docker does not boot systemd. Station D's unit file is real. The clock that reads it is `/usr/local/sbin/rtr-unit-runner`, every 20 seconds. The same loop runs the Station E job.
 

@@ -149,7 +149,7 @@ Then, back in your `labuser1` shell:
 
 ```text
 rootbash-5.2# id
-uid=1000(labuser1) gid=1000(labuser1) euid=0(root) ...
+uid=1001(labuser1) gid=1001(labuser1) euid=0(root) ...
 rootbash-5.2# cat /root/flag.txt
 R2R{...}
 ```

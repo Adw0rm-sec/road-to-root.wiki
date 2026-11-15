@@ -64,11 +64,11 @@ Every "yes" is a station.
 
 | # | What you'll find | The lesson | Difficulty |
 |---|---|---|:---:|
-| [[C03-Station-A-GTFOBins-sudo-find\|A]] | `NOPASSWD` on a tool with a documented sudo escape | GTFOBins "Sudo" column | ★☆☆☆ |
-| [[C03-Station-B-Writable-Sudo-Script\|B]] | `NOPASSWD` on a script that's **writable** by you | script perms matter, not just sudoers perms | ★★☆☆ |
-| [[C03-Station-C-LD_PRELOAD-env_keep\|C]] | `env_keep += "LD_PRELOAD"` — sudo preserves it | env handling in sudo is a privilege boundary | ★★☆☆ |
-| [[C03-Station-D-Sudo-Wildcard-Symlink\|D]] | A sudoers **wildcard** command over a writable dir | sudo matches globs; tools follow symlinks | ★★☆☆ |
-| [[C03-Station-E-Eval-Injection\|E]] | A sudo'd script that `eval`s its argument | argv ≠ string; sanitize or don't shell out | ★★★☆ |
+| [[A\|C03-Station-A-GTFOBins-sudo-find]] | `NOPASSWD` on a tool with a documented sudo escape | GTFOBins "Sudo" column | ★☆☆☆ |
+| [[B\|C03-Station-B-Writable-Sudo-Script]] | `NOPASSWD` on a script that's **writable** by you | script perms matter, not just sudoers perms | ★★☆☆ |
+| [[C\|C03-Station-C-LD_PRELOAD-env_keep]] | `env_keep += "LD_PRELOAD"` — sudo preserves it | env handling in sudo is a privilege boundary | ★★☆☆ |
+| [[D\|C03-Station-D-Sudo-Wildcard-Symlink]] | A sudoers **wildcard** command over a writable dir | sudo matches globs; tools follow symlinks | ★★★☆ |
+| [[E\|C03-Station-E-Eval-Injection]] | A sudo'd script that `eval`s its argument | argv ≠ string; sanitize or don't shell out | ★★★☆ |
 
 ## How to connect
 

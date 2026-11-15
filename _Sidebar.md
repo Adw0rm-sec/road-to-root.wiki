@@ -2,6 +2,8 @@
 
 - [[Home]]
 - [[Getting-Started]]
+- [[Methodology-Map]]
+- [[FAQ-And-Troubleshooting]]
 - [[The-Campaign-Bible]]
 - [[How-A-Chapter-Works]]
 
@@ -51,5 +53,4 @@
 
 **Contributing**
 
-- [[FAQ-And-Troubleshooting]]
 - [[Contributing-New-Chapters]]

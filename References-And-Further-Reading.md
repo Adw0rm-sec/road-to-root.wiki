@@ -6,7 +6,7 @@ alongside the stations. If you only save one page from this wiki, save this
 one.
 
 New to any of this? Start with [[Getting-Started]], run [[Chapter-01-Overview]]
-and [[Chapter-02-Overview]], then come back here to go deeper on whatever
+and any later chapter, then come back here to go deeper on whatever
 technique bit you.
 
 ---

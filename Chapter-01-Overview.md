@@ -54,7 +54,7 @@ at `exec`. On a root-owned binary, that is uid `0` — root. SUID is how `passwd
 unprivileged users invoke them. The feature is fine. The trouble starts when a
 SUID-root binary (a) is a tool with a well-known escape (Stations A, B), (b)
 trusts something the attacker controls — `$PATH`, an argument, a directory on
-its RPATH (Stations C, D, E), or (c) both. For the deeper mechanics, see
+its RUNPATH (Stations C, D, E), or (c) both. For the deeper mechanics, see
 [[SUID-Privesc-Reference]].
 
 ---
@@ -158,7 +158,7 @@ A path works when two commands line up:
 
 ```bash
 id
-# uid=1000(labuser1) gid=1000(labuser1) ... euid=0(root) ...  -- or uid=0 after a clean shell
+# uid=1001(labuser1) gid=1001(labuser1) ... euid=0(root) ...  -- or uid=0 after a clean shell
 cat /root/flag.txt
 # R2R{...}
 ```

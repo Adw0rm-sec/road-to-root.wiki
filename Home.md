@@ -48,7 +48,7 @@ pristine-vulnerable.
 | 01 | SUID Bits | Misused SUID binaries | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 02 | Cron Jobs | Root's timers trust the wrong things | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 03 | Sudo Rules | Dangerous `sudoers` entries | ★☆☆☆ → ★★★☆ | ✅ Ready |
-| 04 | [[Chapter-04-Overview\|PATH Hijacking]] | Root calls a command by name, and a writable directory is searched first | ★★☆☆ | ✅ Ready |
+| 04 | [[PATH Hijacking\|Chapter-04-Overview]] | Root calls a command by name, and a writable directory is searched first | ★★☆☆ | ✅ Ready |
 | 05 | Capabilities | `cap_setuid` on a binary | ★★★☆ | ⏳ Planned |
 | 06 | Writable `/etc/passwd` | Weak file permissions | ★☆☆☆ | ⏳ Planned |
 | 07 | NFS `no_root_squash` | Exported share mounts as root | ★★★☆ | ⏳ Planned |
@@ -63,7 +63,7 @@ chapter follows.
 
 Every chapter is **one host**, **one class of flaw**, and **five independent root paths** inside it — so you can fail one and still win. The sub-stations:
 
-### [[Chapter-01-Overview|Chapter 01 — SUID Bits]]  ·  ★☆☆☆ → ★★★☆
+### [[Chapter 01 — SUID Bits|Chapter-01-Overview]]  ·  ★☆☆☆ → ★★★☆
 
 - **A · GTFOBins binary** — SUID copy of `find` → `-exec /bin/sh -p` runs an arbitrary command as root ([[C01-Station-A-GTFOBins-find]])
 - **B · GTFOBins interpreter** — SUID copy of `python3` → write your own Python; `os.setuid(0); os.system("/bin/bash")` ([[C01-Station-B-GTFOBins-python]])
@@ -71,7 +71,7 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **D · Command injection** — custom SUID binary pastes `argv[1]` into a shell; `"x; /bin/bash -p"` ([[C01-Station-D-Command-Injection]])
 - **E · Shared-object hijack** — custom SUID binary loads `libgreet.so` from a 0777 RPATH dir; replace the `.so` with your own constructor ([[C01-Station-E-Shared-Object-Hijack]])
 
-### [[Chapter-02-Overview|Chapter 02 — Cron Jobs]]  ·  ★☆☆☆ → ★★★☆
+### [[Chapter 02 — Cron Jobs|Chapter-02-Overview]]  ·  ★☆☆☆ → ★★★☆
 
 - **A · Writable cron script** — append to `/opt/maint/rotate.sh` (mode `0777`); root runs it every minute ([[C02-Station-A-Writable-Cron-Script]])
 - **B · Writable sourced config** — a locked root script `source`s `/etc/rtr/backup.conf` (mode `0666`); `source` executes the file ([[C02-Station-B-Writable-Sourced-Config]])
@@ -79,7 +79,7 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **D · Cron PATH hijack** — `/etc/cron.d/rtr-health` sets `PATH=/opt/maint/bin:…` with a writable first entry; shim `df` ([[C02-Station-D-Cron-PATH-Hijack]])
 - **E · Tar wildcard injection** — root's `tar czf … *` inside `/opt/data/` (mode `0777`); `touch -- '--checkpoint-action=exec=sh pwn.sh'` ([[C02-Station-E-Tar-Wildcard-Injection]])
 
-### [[Chapter-03-Overview|Chapter 03 — Sudo Rules]]  ·  ★☆☆☆ → ★★★☆
+### [[Chapter 03 — Sudo Rules|Chapter-03-Overview]]  ·  ★☆☆☆ → ★★★☆
 
 - **A · NOPASSWD on a GTFOBins binary** — `sudo /usr/bin/find . -maxdepth 0 -exec /bin/bash \;` ([[C03-Station-A-GTFOBins-sudo-find]])
 - **B · NOPASSWD on a world-writable script** — `/opt/admin/backup.sh` is mode `0777`; overwrite then `sudo`-run it ([[C03-Station-B-Writable-Sudo-Script]])
@@ -87,7 +87,7 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **D · sudoers wildcard + symlink** — `sudo cat /var/log/app/*.log` + `ln -s /root/flag.txt /var/log/app/pwn.log` ([[C03-Station-D-Sudo-Wildcard-Symlink]])
 - **E · `eval` injection in a sudo'd script** — `/opt/admin/add-contact.sh` `eval`s its `argv`; `sudo … 'bob; /bin/bash'` ([[C03-Station-E-Eval-Injection]])
 
-### [[Chapter-04-Overview|Chapter 04 — PATH Hijacking]]  ·  ★★☆☆
+### [[Chapter 04 — PATH Hijacking|Chapter-04-Overview]]  ·  ★★☆☆
 
 - **A · SUID trigger** — `logstats` calls `du` by name. Play it on the SUID host ([[C04-Station-A-SUID-PATH]], full notes on [[C01-Station-C-PATH-Hijack]])
 - **B · Cron trigger** — cron's `PATH` lists a writable directory first, then the job calls `df` ([[C04-Station-B-Cron-PATH]], full notes on [[C02-Station-D-Cron-PATH-Hijack]])

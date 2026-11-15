@@ -72,14 +72,14 @@ The campaign grows one verified chapter at a time. A chapter lands only after ev
 |---|---|---|---|:---:|
 | 01 | **Set & Forget** | `target-suid` / `hollow-fileproc-01` | SUID convenience hacks — five independent paths on one jump box | Ready |
 | 02 | **The 60-Second Window** | `target-cron` / `hollow-backup-01` | Root's timers trust the wrong things — five cron paths on a backup box | Ready |
-| 03 | Sudo rules | — | Dangerous `sudoers` entries | Planned |
-| 04 | PATH & env | — | Untrusted `$PATH` in a root context | Planned |
+| 03 | **The Trusted Shortcut** | `target-sudo` / `hollow-dmz-01` | Dangerous `sudoers` entries — five sudo paths on a DMZ box | Ready |
+| 04 | **PATH Hijacking** | `target-path` / `hollow-ops-01` | Untrusted `$PATH` in a root context — three new paths (+2 reprised) on an ops box | Ready |
 | 05 | Capabilities | — | `cap_setuid` on a non-SUID binary | Planned |
 | 06 | Writable `/etc/passwd` | — | Weak file permissions on a sensitive file | Planned |
 | 07 | NFS `no_root_squash` | — | An exported share mounts as root | Planned |
 | 08 | Docker socket | — | `/var/run/docker.sock` exposed to a user | Planned |
 
-Jump into the briefings at [[Chapter-01-Overview]] and [[Chapter-02-Overview]]. The station pages (for example [[C01-Station-A-GTFOBins-find]], [[C02-Station-E-Tar-Wildcard-Injection]]) are the step-by-step walkthroughs.
+Jump into the briefings at [[Chapter-01-Overview]], [[Chapter-02-Overview]], [[Chapter-03-Overview]], and [[Chapter-04-Overview]]. The station pages (for example [[C01-Station-A-GTFOBins-find]], [[C02-Station-E-Tar-Wildcard-Injection]]) are the step-by-step walkthroughs.
 
 ---
 
@@ -131,6 +131,6 @@ Running a kernel exploit inside Docker would either not work (your host kernel h
 
 - New here? [[Getting-Started]] — install Docker, start the range, land on your first box.
 - Want the shape of one lab? [[How-A-Chapter-Works]].
-- Jump into a chapter: [[Chapter-01-Overview]], [[Chapter-02-Overview]].
+- Jump into a chapter: [[Chapter-01-Overview]], [[Chapter-02-Overview]], [[Chapter-03-Overview]], [[Chapter-04-Overview]].
 - Reference material: [[SUID-Privesc-Reference]], [[Cron-Privesc-Reference]], [[Blue-Team-Playbook]], [[Glossary]].
 - Stuck? [[FAQ-And-Troubleshooting]].

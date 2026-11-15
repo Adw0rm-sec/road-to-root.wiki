@@ -187,7 +187,7 @@ Become root first using the file you just planted, **then** delete it:
 ```bash
 /tmp/rootbash -p          # -p keeps the SUID effective uid (root)
 # id
-# uid=1000(labuser1) gid=1000(labuser1) euid=0(root) ...
+# uid=1001(labuser1) gid=1001(labuser1) euid=0(root) ...
 rm -f /tmp/rootbash
 exit
 ```

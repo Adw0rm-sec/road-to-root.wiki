@@ -1,265 +1,116 @@
 # Glossary
 
-> Every term in this range, in plain English. If a word trips you up in a
-> station, start here. The **Where it shows up** line is the page to open
-> next. For mechanism-level write-ups see [[SUID-Privesc-Reference]],
+> Every term in this range, in plain English — one crisp line each. For
+> mechanism-level write-ups see [[SUID-Privesc-Reference]],
 > [[Cron-Privesc-Reference]] and [[Blue-Team-Playbook]].
 
 ---
 
 ## A
 
-**anacron** — Companion to cron for machines that are not always on. Fires
-jobs by **age** ("run daily, if it has been more than a day") instead of
-wall-clock minute, usually via `run-parts` on `/etc/cron.daily`.
-**Where it shows up:** background concept for [[Cron-Privesc-Reference]].
+**anacron** — Cron's companion for machines that are not always on: fires jobs by **age** via `run-parts`, configured in `/etc/anacrontab`. A sibling scheduler on [[Cron-Privesc-Reference]].
 
-**at daemon (`atd`)** — The one-shot cousin of cron: schedules a single
-future execution ("run this once at 03:15") with the privileges of the
-submitting user. Worth checking during cron enumeration.
-**Where it shows up:** sibling scheduler on [[Cron-Privesc-Reference]].
+**AT_SECURE** — Auxiliary-vector flag set to `1` on a secure (SUID) execution; it tells the loader to ignore `LD_PRELOAD`, `LD_LIBRARY_PATH` and friends — why those environment tricks die on SUID binaries (see [[SUID-Privesc-Reference]]).
 
 ## C
 
-**capabilities** — The kernel splits root's power into roughly 40 discrete
-privileges, granted per-binary with `setcap` and read with `getcap`. Two
-you will meet:
+**chmod** — "Change mode"; sets a file's permission bits. The octal leading digit is the special nibble — `4`=SUID, `2`=SGID, `1`=sticky (so `4755` → `rwsr-xr-x`).
 
-| Capability | What it grants |
-|---|---|
-| `cap_setuid` | Call `setuid()` to become any user, including root. Effectively a SUID root binary with extra steps. |
-| `cap_dac_read_search` | Bypass file-permission checks for **reading** and directory traversal. Enough to lift `/etc/shadow`. |
+**chown** — "Change owner"; sets the user/group that own a file (`chown root:root flag.txt`). Only root can hand a file to another user; the labs lock flags with `chown root:root` + `chmod 600`.
 
-**Where it shows up:** Chapter 05 (planned); modern alternative to SUID on
-[[SUID-Privesc-Reference]].
+**command injection** — Attacker-controlled input spliced unescaped into a shell string, so metacharacters (`;`, `&&`, `|`, `$()`) finish the intended command and start yours (see [[C01-Station-D-Command-Injection]]).
 
-**chmod** — "Change mode." Changes a file's permission bits. Octal is the
-one to memorise: `chmod 4755 foo` sets `rwsr-xr-x`. Leading digit is the
-special nibble: `4` = SUID, `2` = SGID, `1` = sticky.
-**Where it shows up:** every station — the planted mistakes are usually one
-bad `chmod`.
+**constructor** — A `.so` function marked `__attribute__((constructor))` runs the instant the library is mapped — before the host's `main()`, while EUID is still `0` — turning a hijacked library into a root primitive (see [[C01-Station-E-Shared-Object-Hijack]]).
 
-**chown** — "Change owner." Changes the user and group that own a file:
-`chown root:root /root/flag.txt`. Only root can change the owning user.
-**Where it shows up:** the flag is locked down with `chown root:root` plus
-`chmod 600` in both [[Chapter-01-Overview]] and [[Chapter-02-Overview]].
-
-**command injection** — Any bug where attacker-controlled input is pasted,
-unescaped, into a string handed to a shell. Meta-characters — `;`, `&&`,
-`|`, `$()` — let you finish the intended command and start your own.
-**Where it shows up:** [[C01-Station-D-Command-Injection]]: `logreader 'x;
-/bin/bash'` wins because `snprintf` glues `argv[1]` straight into a
-`/bin/cat` line.
-
-**cron** — The classic Unix scheduler. A daemon (`service cron start` on
-Debian/Ubuntu) reads crontabs and fires jobs at wall-clock times. Jobs
-live in `/etc/crontab` (7-field, with **user** column), `/etc/cron.d/*`
-(what the lab uses), `/etc/cron.{hourly,daily,weekly,monthly}/` (via
-`run-parts`), or `/var/spool/cron/crontabs/<user>` (6-field, per user).
-**Where it shows up:** every station in [[Chapter-02-Overview]].
+**cron** — The classic Unix scheduler; a daemon fires jobs at wall-clock times from `/etc/crontab`, `/etc/cron.d/*`, the `/etc/cron.{hourly,daily,…}/` run-parts dirs, or `/var/spool/cron/crontabs/<user>` (see [[Chapter-02-Overview]]).
 
 ## D
 
-**drop directory** — A world-writable directory whose contents are executed
-by a privileged process on some trigger (cron, systemd, `run-parts`).
-Dropping a file is enough to run code as that process's user. The lab plants
-`/opt/jobs` at mode `0777` with a root cron that `/bin/bash`-es every
-`*.sh` inside.
-**Where it shows up:** [[C02-Station-C-Writable-Drop-Dir]].
+**drop directory** — A world-writable directory whose contents a privileged process executes on a trigger (cron, `run-parts`); a dropped file runs code as that process's user (see [[C02-Station-C-Writable-Drop-Dir]]).
 
 ## E
 
-**euid (effective UID)** — The UID the kernel actually checks when a
-process tries to do anything privileged. A SUID-root binary runs with
-`euid=0` while the `ruid` stays as the invoking user — that gap is the
-whole privesc.
-**Where it shows up:** [[SUID-Privesc-Reference]] §1.1.
+**env_keep** — A `sudoers` option that forwards named variables through sudo's `env_reset`; `env_keep += "LD_PRELOAD"` lets your `.so` load into a root command (see [[C03-Station-C-LD_PRELOAD-env_keep]]).
 
-**execve** — The syscall every program launch ultimately goes through. The
-kernel resolves the path, loads the ELF, honours the SUID bit (promoting
-`euid` to the file owner), wires up `argv` and `envp`. Chapter 01 pivots on
-what it keeps (arguments, RPATH) and what it strips (`LD_PRELOAD`).
-**Where it shows up:** [[C01-Station-E-Shared-Object-Hijack]].
+**euid (effective UID)** — The UID the kernel checks for privileged actions; a SUID-root binary runs with `euid=0` while `ruid` stays the caller — that gap is the whole privesc (see [[SUID-Privesc-Reference]]).
+
+**execve** — The syscall every program launch goes through; it loads the ELF, honours the SUID bit (promoting `euid`), and strips the `LD_*` env vars under `AT_SECURE` (see [[C01-Station-E-Shared-Object-Hijack]]).
 
 ## F
 
-**FHS (Filesystem Hierarchy Standard)** — Spec that tells you where things
-live on a Linux box: `/usr/bin` for distro binaries, `/usr/local/bin` for
-admin-installed, `/opt` for in-house, `/var` for state. The lab's custom
-SUID binaries sit in `/usr/local/bin` and its planted directories under
-`/opt/lab`, `/opt/maint`, `/opt/jobs`.
-**Where it shows up:** enumeration pattern in [[Getting-Started]].
+**find -exec** — `find`'s subcommand that runs a command per match; GTFOBins' classic SUID escape is `find . -exec /bin/sh -p \; -quit`, where `-p` keeps `euid=0` (see [[C01-Station-A-GTFOBins-find]]).
 
-**find -exec** — `find`'s subcommand that runs an external command on every
-match. GTFOBins' classic SUID escape: `find . -exec /bin/sh -p \; -quit`.
-The `-p` tells the shell "do not drop privileges," so it keeps the
-SUID-granted `euid=0`.
-**Where it shows up:** [[C01-Station-A-GTFOBins-find]].
-
-**foothold** — The initial, low-privilege access to a box. For this range
-you are handed `labuser1 / password123` over SSH — the campaign is entirely
-about what happens **after** the foothold.
-**Where it shows up:** [[The-Campaign-Bible]].
+**foothold** — The initial, low-privilege access to a box; here you are handed `labuser1 / password123` over SSH — the range is all about what happens after (see [[The-Campaign-Bible]]).
 
 ## G
 
-**GTFOBins** — [gtfobins.github.io](https://gtfobins.github.io), a
-community catalogue of standard Unix binaries abusable when running with
-elevated privileges (SUID, sudo, capabilities). First stop when you meet an
-unfamiliar SUID with a GNU name.
-**Where it shows up:** [[C01-Station-A-GTFOBins-find]],
-[[C01-Station-B-GTFOBins-python]].
-
-## H
-
-**hard link** — A second directory entry pointing at the same inode on the
-same filesystem. SUID lives on the inode, so a hard link to a SUID binary
-is itself SUID — admins "move" such a binary and leave the old copy still
-granting root. Cannot cross filesystems (that is what symlinks are for).
-**Where it shows up:** detection discussion in [[Blue-Team-Playbook]].
+**GTFOBins** — [gtfobins.github.io](https://gtfobins.github.io), a catalogue of standard Unix binaries abusable when SUID / sudo-allowed / capability-granted; first stop for an unfamiliar SUID (see [[C01-Station-A-GTFOBins-find]]).
 
 ## L
 
-**LD_PRELOAD** — Env var the dynamic loader reads before resolving any
-symbol: your `.so` overrides the real one. Legitimate debugging feature and
-classic privesc — but the loader strips it for any SUID binary, which is
-why the lab needs an **RPATH** mistake instead.
-**Where it shows up:** [[C01-Station-E-Shared-Object-Hijack]].
+**LD_LIBRARY_PATH** — The runtime search path for shared objects (a `PATH` for `.so`s); stripped for SUID executions, so you cannot hijack a SUID binary's libraries from the environment (see [[C01-Station-E-Shared-Object-Hijack]]).
 
-**LD_LIBRARY_PATH** — Runtime equivalent of `PATH`, but for shared objects.
-Also stripped for SUID executions — you cannot hijack a SUID binary's
-libraries from the environment.
-**Where it shows up:** [[C01-Station-E-Shared-Object-Hijack]].
+**LD_PRELOAD** — Env var naming a `.so` the loader maps before all others, overriding the real symbols; a classic privesc, but stripped for SUID binaries (`AT_SECURE`), so an RPATH mistake is needed instead (see [[C01-Station-E-Shared-Object-Hijack]]).
 
 ## M
 
-**Makefile target** — A named recipe inside a `Makefile`. `make up`,
-`make reset-suid`, `make test-cron` and friends are targets in this repo's
-top-level `Makefile`; each wraps a short `docker compose` invocation so you
-do not have to remember the flags.
-**Where it shows up:** [[Getting-Started]].
+**Makefile target** — A named recipe in the repo's top-level `Makefile`; `make up`, `make reset-suid`, `make up-cron` and friends each wrap a short `docker compose` invocation (see [[Getting-Started]]).
+
+## N
+
+**NOPASSWD** — A `sudoers` tag letting a user run the listed command with no password prompt; `labuser1 ALL=(root) NOPASSWD: /usr/bin/find` opens Chapter 03 (see [[Chapter-03-Overview]]).
+
+**nosuid** — A mount option that makes the kernel ignore the SUID/SGID bit on that filesystem; mounting `/home`, `/tmp`, `/var/tmp` `nosuid` neutralises any planted SUID binary (see [[Blue-Team-Playbook]]).
 
 ## P
 
-**PATH** — Colon-separated list of directories the shell searches when you
-type a command without a slash. `type -p du` tells you which `du` wins.
-When a privileged script runs a bare command and you can write any
-directory earlier in `PATH`, you own that command.
-**Where it shows up:** [[C01-Station-C-PATH-Hijack]] and
-[[C02-Station-D-Cron-PATH-Hijack]].
+**PATH** — Colon-separated list of directories the shell searches for a bare command; when a privileged script calls a command with no slash and you can write an earlier directory, you own that command — a **PATH hijack** (see [[C01-Station-C-PATH-Hijack]], [[Chapter-04-Overview]]).
 
-**privilege escalation (privesc)** — Turning the access you already have
-into more access. On Linux the headline flavour is **local privesc**: user
-shell to root on the same box. Every station in this lab is one.
-**Where it shows up:** the entire repo.
+**privilege escalation (privesc)** — Turning the access you have into more; the headline flavour here is **local privesc** — user shell to root on the same box (every station).
 
 ## R
 
-**RPATH** — A list of directories baked into an ELF at link time
-(`-Wl,-rpath,/opt/lab/lib`) that the dynamic loader uses to find shared
-objects. Unlike `LD_LIBRARY_PATH`, RPATH **is** honoured for SUID binaries
-— because the developer chose it, not the caller. A writable RPATH
-directory is a full root compromise.
-**Where it shows up:** [[C01-Station-E-Shared-Object-Hijack]].
+**RPATH / RUNPATH** — Library search dirs baked into an ELF at link time (`DT_RPATH` / `DT_RUNPATH`); unlike the env paths they **are** honoured for SUID binaries, so a writable RPATH dir is a full root compromise (see [[C01-Station-E-Shared-Object-Hijack]]).
 
-**run-parts** — Runs every executable in a directory, in sorted order,
-with no arguments. How `/etc/cron.daily/*` gets fired on Debian/Ubuntu.
-Station C uses a hand-rolled equivalent, but the real-world bug almost
-always involves `run-parts` on a writable drop directory.
-**Where it shows up:** [[C02-Station-C-Writable-Drop-Dir]].
+**run-parts** — Runs every executable in a directory, in sorted order, with no arguments; how `/etc/cron.daily/*` fires on Debian/Ubuntu, and the usual real-world drop-dir bug (see [[C02-Station-C-Writable-Drop-Dir]]).
 
 ## S
 
-**setuid bit** — Octal `04000` (shows as `s` in the owner-execute slot of
-`ls -l`). Promotes the new process's `euid` to the **file owner's** UID. If
-root owns the file, you get root. Hunt them with
-`find / -perm -4000 -type f 2>/dev/null`.
-**Where it shows up:** [[Chapter-01-Overview]], [[SUID-Privesc-Reference]].
+**secure_path** — The `PATH` sudo forces on the commands it runs; if missing or listing a user-writable dir, sudo'd programs inherit a poisoned PATH (see [[Chapter-04-Overview]], [[Blue-Team-Playbook]]).
 
-**setgid bit** — Octal `02000` (`s` in the group-execute slot). Same idea
-as SUID but promotes `egid`. On a **directory** it has a different
-meaning: new files inherit the directory's group — a classic way to leak
-access to the `shadow` group.
-**Where it shows up:** detection sweep in [[Blue-Team-Playbook]].
+**setgid bit** — Octal `02000` (`s` in the group-execute slot); promotes `egid` as SUID promotes euid. On a **directory** instead, new files inherit the directory's group (see [[Blue-Team-Playbook]]).
 
-**shared object (`.so`)** — A dynamically-loaded library. `ldd some-binary`
-shows which ones it wants and where the loader found them. Replace the
-`libgreet.so` that `report` loads from `/opt/lab/lib` and your code runs
-inside its SUID-root process.
-**Where it shows up:** [[C01-Station-E-Shared-Object-Hijack]].
+**setuid bit** — Octal `04000` (`s` in the owner-execute slot); promotes a new process's `euid` to the **file owner's** UID, so a root-owned SUID file yields root. Hunt with `find / -perm -4000 -type f 2>/dev/null` (see [[SUID-Privesc-Reference]]).
 
-**`source` (`.`) command** — Shell builtin that reads a file and executes
-it **in the current shell** — no new process, no fork. If a root script
-sources a world-writable file, that file is effectively a root-owned
-program.
-**Where it shows up:** [[C02-Station-B-Writable-Sourced-Config]].
+**setuid(0)** — Syscall that sets real + effective + saved UID to `0`; allowed once the SUID bit made `euid=0`, it pins the UID so a spawned shell cannot drop back (pair with `setgid(0)`) (see [[C01-Station-B-GTFOBins-python]]).
 
-**SSH** — `openssh-server` runs on both targets and is how you get on the
-box: `ssh labuser1@target-suid` or `ssh labuser1@target-cron`, password
-`password123`. The attacker container reaches the targets by name over the
-`labnet` Docker bridge.
-**Where it shows up:** [[Getting-Started]].
+**shared object (`.so`)** — A dynamically-loaded library; `ldd` / `objdump -x` show which a binary wants. Replace one a SUID binary loads and your code runs inside its root process (see [[C01-Station-E-Shared-Object-Hijack]]).
 
-**sticky bit** — Octal `01000` (the `t` on `/tmp`). On a directory: "only
-the file's owner, the directory's owner, or root may delete or rename
-entries here." Not itself a privesc path, but sits next to SUID/SGID in
-enumeration output.
-**Where it shows up:** contrast term on [[SUID-Privesc-Reference]].
+**`source` (`.`) command** — Shell builtin that executes a file **in the current shell**, no fork; if a root script sources a world-writable file, that file is effectively a root-owned program (see [[C02-Station-B-Writable-Sourced-Config]]).
 
-**sudo (vs setuid)** — `sudo` lets a listed user run a listed command as
-another user **after authenticating against a policy** (`/etc/sudoers`).
-The setuid bit elevates for **anyone who can execute the file** with no
-policy check. A rule like `labuser1 ALL=(root) NOPASSWD: /usr/bin/find`
-is Chapter 03's territory.
-**Where it shows up:** Chapter 03 (planned).
+**SSH** — How you reach the targets: `ssh labuser1@target-suid` (or `target-cron`), password `password123`, over the `labnet` Docker bridge (see [[Getting-Started]]).
 
-**SUID binary** — Shorthand for "an executable with the SUID bit set."
-Chapter 01 plants five under `/usr/local/bin/` — `suid-find`,
-`suid-python`, `logstats`, `logreader`, `report` — all owned by root, all
-mode `4755`.
-**Where it shows up:** [[Chapter-01-Overview]].
+**sticky bit** — Octal `01000` (the `t` on `/tmp`); on a directory, only an entry's owner (or root) may delete or rename it. Not a privesc path itself, but sits beside SUID/SGID in enumeration (see [[SUID-Privesc-Reference]]).
 
-**systemd timer** — Modern replacement for cron on systemd-based distros.
-A pair of units (`foo.timer` + `foo.service`) in `/etc/systemd/system`.
-Same attack classes as cron — writable script, drop dir, `$PATH` hijack —
-but enumeration is `systemctl list-timers` and `systemctl cat`.
-**Where it shows up:** sibling concept on [[Cron-Privesc-Reference]].
+**sudo (vs setuid)** — Runs a listed command as another user **after** a policy check (`/etc/sudoers`), whereas the SUID bit elevates for anyone who can run the file, no check (see [[Chapter-03-Overview]]).
+
+**SUID binary** — Shorthand for an executable with the SUID bit set; Chapter 01 plants five root-owned, mode-`4755` ones under `/usr/local/bin/` (see [[Chapter-01-Overview]]).
+
+**systemd timer** — The systemd replacement for cron: a `foo.timer` + `foo.service` pair; same attack classes as cron, enumerated with `systemctl list-timers` / `systemctl cat` (see [[Cron-Privesc-Reference]]).
 
 ## T
 
-**tar wildcard injection** — Trick that lets filenames become command-line
-options. When the shell expands `tar czf archive.tgz *`, every filename is
-passed as an argument — and `tar` treats
-`--checkpoint-action=exec=sh shell.sh` as a flag. Create those as
-**filenames** in a world-writable directory and the next backup executes
-your `shell.sh` as whoever runs the tar.
-**Where it shows up:** [[C02-Station-E-Tar-Wildcard-Injection]].
+**tar wildcard injection** — When the shell expands `tar czf a.tgz *`, filenames become arguments and `tar` reads `--checkpoint-action=exec=…` as a flag; plant those as filenames and the next backup runs your code (see [[C02-Station-E-Tar-Wildcard-Injection]]).
 
 ## U
 
-**uid (real UID)** — The UID the kernel records as "who actually launched
-this process." A SUID binary changes your `euid` but **never** your
-`ruid` — which is why `whoami` says `root` inside `/bin/sh -p` while `id`
-still shows `uid=1001(labuser1)`.
-**Where it shows up:** [[SUID-Privesc-Reference]] §1.1.
-
-**umask** — Bitmask the kernel subtracts from the mode of every newly
-created file. `umask 022` (the default) gives new files `0644` and new
-directories `0755`. A permissive umask in a root-run script quietly turns
-every file it creates world-writable.
-**Where it shows up:** hardening notes in [[Blue-Team-Playbook]].
+**uid (real UID) / ruid** — The UID the kernel records as who launched a process; a SUID binary changes `euid` but **never** `ruid`, so `id` still shows `uid=1001(labuser1)` inside a root `/bin/sh -p` (see [[SUID-Privesc-Reference]]).
 
 ## W
 
-**wildcard injection** — General class of bug where a shell glob (`*`,
-`?`, `[...]`) is expanded inside a privileged command on filenames an
-unprivileged user controls, and some filenames look like options. `tar *`
-is the famous one; `rsync *`, `chown -R user *`, and `chmod -R 777 *` have
-the same shape.
-**Where it shows up:** [[C02-Station-E-Tar-Wildcard-Injection]].
+**wildcard injection** — The general class where a privileged command's glob (`*`, `?`, `[…]`) expands over attacker-controlled filenames and some look like options; `tar *` is famous, but `rsync *` and `chown -R *` share the shape (see [[C02-Station-E-Tar-Wildcard-Injection]]).
 
 ---
 
-Stuck on a term that is not in here? Open an issue or add it via
-[[Contributing-New-Chapters]] — the glossary grows with the range. See
+Stuck on a term that is not here? Add it via [[Contributing-New-Chapters]]. See
 also [[References-And-Further-Reading]] and [[FAQ-And-Troubleshooting]].
