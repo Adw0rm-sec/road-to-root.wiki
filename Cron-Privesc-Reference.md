@@ -1,6 +1,8 @@
 # The Cron Privesc Reference
 
-Lookup page. Do [[Chapter-02-Overview]] and the station that matched the cron file first. Come here when you want the other places cron hides on a real host. Do not read this top to bottom before you play.
+> A mechanism-first reference for every cron pitfall in [[Chapter-02-Overview]]. This is the "how and why" that sits under the five stations, plus the paths, the audits, and the hardening you need to walk onto a strange host and already know where to look. Keep it open while you hunt.
+
+This is not a station — there is no flag to grab here. Instead, this page gives you the model you need to read `cat /etc/crontab` and `ls -la /etc/cron.d` on any box and already have a shortlist of "who could drive root through this." It is also the page a defender should read before locking the box down.
 
 ---
 
