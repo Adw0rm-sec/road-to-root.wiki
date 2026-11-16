@@ -29,7 +29,7 @@ Each line of output maps to one branch below.
 
 ```mermaid
 flowchart LR
-    E["enumerate<br/>id · sudo -l<br/>find -perm -4000<br/>cron · echo $PATH"]
+    E["enumerate:<br/>id<br/>sudo -l<br/>echo $PATH<br/>find -perm -4000<br/>cat /etc/crontab"]
     S["SUID bit<br/>on a binary"]
     C["root cron/timer trusts<br/>a file you can write"]
     U["sudo -l shows<br/>a NOPASSWD rule"]

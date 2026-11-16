@@ -43,10 +43,21 @@
 - [[C04-Station-D-Service-PATH]]
 - [[C04-Station-E-Etc-Environment]]
 
+**Chapter 09 — Foothold (Web)**
+
+- [[Chapter-09-Overview]]
+- [[C09-Station-A-Unrestricted-Upload]]
+- [[C09-Station-B-Upload-Filter-Bypass]]
+- [[C09-Station-C-Command-Injection]]
+- [[C09-Station-D-LFI-RCE]]
+- [[C09-Station-E-SSTI-Twig]]
+- [[C09-Station-F-PHP-Deserialization]]
+
 **References**
 
 - [[SUID-Privesc-Reference]]
 - [[Cron-Privesc-Reference]]
+- [[Reverse-Shell-Reference]]
 - [[Blue-Team-Playbook]]
 - [[Glossary]]
 - [[References-And-Further-Reading]]

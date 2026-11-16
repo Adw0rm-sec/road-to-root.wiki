@@ -53,8 +53,9 @@ pristine-vulnerable.
 | 06 | Writable `/etc/passwd` | Weak file permissions | ★☆☆☆ | ⏳ Planned |
 | 07 | NFS `no_root_squash` | Exported share mounts as root | ★★★☆ | ⏳ Planned |
 | 08 | Docker socket | `/var/run/docker.sock` exposed | ★★★☆ | ⏳ Planned |
+| 09 | [[Foothold — Web RCE\|Chapter-09-Overview]] | A vulnerable web app → RCE → reverse shell → root | ★☆☆☆ → ★★★☆ | ✅ Ready |
 
-Four chapters are live today; the rest land one at a time, each one only
+Five chapters are live today; the rest land one at a time, each one only
 after it has been built and run end-to-end on a clean host. See
 [[The-Campaign-Bible]] for the in-world lore and the design rules every
 chapter follows.
@@ -94,6 +95,19 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **C · Sudo wrapper** — the script is not writable. It sets `PATH` so `/opt/admin/bin` is first, then calls `df` ([[C04-Station-C-Sudo-Wrapper-PATH]])
 - **D · Service PATH** — the unit sets `PATH=/opt/svc/bin:...`. A root loop runs it every 20 seconds ([[C04-Station-D-Service-PATH]])
 - **E · `/etc/environment`** — mode `0666`. A root job sources it, then calls `uname` ([[C04-Station-E-Etc-Environment]])
+
+### [[Chapter 09 — Foothold (Web RCE)|Chapter-09-Overview]]  ·  ★☆☆☆ → ★★★☆
+
+The one chapter that starts you **outside** — no shell, just a browser + Burp against the "Hollow Share" portal. Six routes to code execution, each landing a reverse shell as `www-data`, then `sudo php` to root.
+
+- **A · Unrestricted upload** — drop `shell.php` in a web-served dir, request it ([[C09-Station-A-Unrestricted-Upload]])
+- **B · Upload filter bypass** — `.pht`/`.php5`, double extension, GIF89a + spoofed `image/gif`, `.htaccess` ([[C09-Station-B-Upload-Filter-Bypass]])
+- **C · OS command injection** — the ping tool splices `host` into a shell ([[C09-Station-C-Command-Injection]])
+- **D · LFI → RCE** — `?page=` includes any file; log poisoning + `php://filter`/`data://`/`php://input` ([[C09-Station-D-LFI-RCE]])
+- **E · SSTI (Twig)** — a greeting preview compiles your input; `{{7*7}}` → `{{['id']|map('system')}}` ([[C09-Station-E-SSTI-Twig]])
+- **F · PHP deserialization** — the `prefs` cookie is `unserialize()`d; a `__wakeup()` gadget ([[C09-Station-F-PHP-Deserialization]])
+
+Reverse shells are the teaching point — catalog, TTY upgrade, and listeners on [[Reverse-Shell-Reference]].
 
 ## What you'll learn
 
