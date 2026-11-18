@@ -43,6 +43,36 @@
 - [[C04-Station-D-Service-PATH]]
 - [[C04-Station-E-Etc-Environment]]
 
+**Chapter 05 — Capabilities**
+
+- [[Chapter-05-Overview]]
+- [[C05-Station-A-cap_setuid-python]]
+- [[C05-Station-B-cap_setuid-perl]]
+- [[C05-Station-C-cap_dac_read_search-tar]]
+- [[C05-Station-D-cap_dac_override-write]]
+- [[C05-Station-E-cap_setuid-launcher]]
+
+**Chapter 06 — Wildcard**
+
+- [[Chapter-06-Overview]]
+- [[C06-Station-A-tar-checkpoint]]
+- [[C06-Station-B-rsync-e]]
+- [[C06-Station-C-chown-reference]]
+- [[C06-Station-D-chmod-reference]]
+
+**Chapter 07 — Port Forwarding**
+
+- [[Chapter-07-Overview]]
+- [[C07-Station-A-local-forward-redis]]
+- [[C07-Station-B-remote-forward-updater]]
+
+**Chapter 08 — Docker socket**
+
+- [[Chapter-08-Overview]]
+- [[C08-Station-A-mount-chroot]]
+- [[C08-Station-B-persistence]]
+- [[C08-Station-C-raw-socket-api]]
+
 **Chapter 09 — Foothold (Web)**
 
 - [[Chapter-09-Overview]]

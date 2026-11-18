@@ -49,20 +49,20 @@ pristine-vulnerable.
 | 02 | Cron Jobs | Root's timers trust the wrong things | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 03 | Sudo Rules | Dangerous `sudoers` entries | ★☆☆☆ → ★★★☆ | ✅ Ready |
 | 04 | [[PATH Hijacking\|Chapter-04-Overview]] | Root calls a command by name, and a writable directory is searched first | ★★☆☆ | ✅ Ready |
-| 05 | Capabilities | `cap_setuid` on a binary | ★★★☆ | ⏳ Planned |
-| 06 | Writable `/etc/passwd` | Weak file permissions | ★☆☆☆ | ⏳ Planned |
-| 07 | NFS `no_root_squash` | Exported share mounts as root | ★★★☆ | ⏳ Planned |
-| 08 | Docker socket | `/var/run/docker.sock` exposed | ★★★☆ | ⏳ Planned |
+| 05 | [[Capabilities\|Chapter-05-Overview]] | A binary carries a file capability instead of the SUID bit | ★★★☆ | ✅ Ready |
+| 06 | [[Wildcard Expansion\|Chapter-06-Overview]] | Root's `*` jobs let a filename become a command-line option | ★★☆☆ → ★★★☆ | ✅ Ready |
+| 07 | [[Local Service + Port Forwarding\|Chapter-07-Overview]] | A loopback-only root service, reached through an SSH tunnel | ★★★☆ | ✅ Ready |
+| 08 | [[Docker socket\|Chapter-08-Overview]] | The `docker` group / `docker.sock` is root-equivalent | ★★★☆ | ✅ Ready |
 | 09 | [[Foothold — Web RCE\|Chapter-09-Overview]] | A vulnerable web app → RCE → reverse shell → root | ★☆☆☆ → ★★★☆ | ✅ Ready |
 
-Five chapters are live today; the rest land one at a time, each one only
-after it has been built and run end-to-end on a clean host. See
+All nine chapters are live — every path built and run end-to-end to root on a
+clean host before it shipped. See
 [[The-Campaign-Bible]] for the in-world lore and the design rules every
 chapter follows.
 
 ## What each live chapter teaches
 
-Every chapter is **one host**, **one class of flaw**, and **five independent root paths** inside it — so you can fail one and still win. The sub-stations:
+Every chapter is **one host**, **one class of flaw**, and **several independent root paths** inside it — so you can fail one and still win. The sub-stations:
 
 ### [[Chapter 01 — SUID Bits|Chapter-01-Overview]]  ·  ★☆☆☆ → ★★★☆
 
@@ -95,6 +95,40 @@ Every chapter is **one host**, **one class of flaw**, and **five independent roo
 - **C · Sudo wrapper** — the script is not writable. It sets `PATH` so `/opt/admin/bin` is first, then calls `df` ([[C04-Station-C-Sudo-Wrapper-PATH]])
 - **D · Service PATH** — the unit sets `PATH=/opt/svc/bin:...`. A root loop runs it every 20 seconds ([[C04-Station-D-Service-PATH]])
 - **E · `/etc/environment`** — mode `0666`. A root job sources it, then calls `uname` ([[C04-Station-E-Etc-Environment]])
+
+### [[Chapter 05 — Capabilities|Chapter-05-Overview]]  ·  ★★★☆
+
+No SUID bits — `getcap -r /` is the surface.
+
+- **A · `cap_setuid` on python3** — `os.setuid(0); os.system("/bin/bash")` ([[C05-Station-A-cap_setuid-python]])
+- **B · `cap_setuid` on perl** — `POSIX::setuid(0); exec "/bin/bash"` ([[C05-Station-B-cap_setuid-perl]])
+- **C · `cap_dac_read_search` on tar** — archive and read the flag with **no shell** ([[C05-Station-C-cap_dac_read_search-tar]])
+- **D · `cap_dac_override` on a writer** — append a NOPASSWD rule to `/etc/sudoers` ([[C05-Station-D-cap_dac_override-write]])
+- **E · `cap_setuid` on a launcher** — it `setuid(0)`s then runs `$SVC_CMD` ([[C05-Station-E-cap_setuid-launcher]])
+
+### [[Chapter 06 — Wildcard Expansion|Chapter-06-Overview]]  ·  ★★☆☆ → ★★★☆
+
+Root's cron jobs end in an unquoted `*`; a filename becomes an option.
+
+- **A · tar `--checkpoint-action`** — `touch -- '--checkpoint-action=exec=sh runme.sh'` → RCE ([[C06-Station-A-tar-checkpoint]])
+- **B · rsync `-e`** — `touch -- '-e sh payload.sh'`; rsync runs it as the remote shell ([[C06-Station-B-rsync-e]])
+- **C · chown `--reference`** — a sticky drop dir; flip a root script's ownership to you ([[C06-Station-C-chown-reference]])
+- **D · chmod `--reference`** — same, but open a root script's mode to world-writable ([[C06-Station-D-chmod-reference]])
+
+### [[Chapter 07 — Local Service + Port Forwarding|Chapter-07-Overview]]  ·  ★★★☆
+
+The win is a loopback-only root service; tunnel to it.
+
+- **A · local forward (`-L`)** — `ssh -L` to a root Redis → write `/root/.ssh/authorized_keys` → `ssh root@` ([[C07-Station-A-local-forward-redis]])
+- **B · remote forward (`-R`)** — `ssh -R` publishes your payload server onto the target's loopback; a root updater runs it ([[C07-Station-B-remote-forward-updater]])
+
+### [[Chapter 08 — Docker socket|Chapter-08-Overview]]  ·  ★★★☆
+
+`labuser1` is in the `docker` group — that is root with extra steps.
+
+- **A · mount + chroot** — `docker run -v /:/host rtr/bb chroot /host cat /root/flag.txt` ([[C08-Station-A-mount-chroot]])
+- **B · persistence** — same mount, write a SUID root `bash` onto the host ([[C08-Station-B-persistence]])
+- **C · raw socket API** — do it with `curl --unix-socket /var/run/docker.sock`, no `docker` client ([[C08-Station-C-raw-socket-api]])
 
 ### [[Chapter 09 — Foothold (Web RCE)|Chapter-09-Overview]]  ·  ★☆☆☆ → ★★★☆
 
