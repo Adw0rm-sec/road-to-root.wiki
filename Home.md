@@ -117,9 +117,9 @@ Root's cron jobs end in an unquoted `*`; a filename becomes an option.
 
 ### [[Chapter 07 — Local Service + Port Forwarding|Chapter-07-Overview]]  ·  ★★★☆
 
-The win is a loopback-only root service; tunnel to it.
+The win is a loopback-only root service; tunnel to it, then exploit it for RCE.
 
-- **A · local forward (`-L`)** — `ssh -L` to a root Redis → write `/root/.ssh/authorized_keys` → `ssh root@` ([[C07-Station-A-local-forward-redis]])
+- **A · local forward (`-L`)** — `ssh -L` to an internal root web app; command injection in `/ping?host=` → RCE as root ([[C07-Station-A-local-forward-webapp]])
 - **B · remote forward (`-R`)** — `ssh -R` publishes your payload server onto the target's loopback; a root updater runs it ([[C07-Station-B-remote-forward-updater]])
 
 ### [[Chapter 08 — Docker socket|Chapter-08-Overview]]  ·  ★★★☆
